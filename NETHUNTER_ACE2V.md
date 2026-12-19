@@ -6,7 +6,7 @@ This branch is an integration track, not a claim that every Kali NetHunter capab
 
 ## Kernel configuration
 
-`arch/arm64/configs/nethunter_ace2v.config` is a feature fragment. Merge it with the device's OEM defconfig (currently `k6893v1_64_k510_defconfig`) using the kernel's `scripts/kconfig/merge_config.sh`, then run `olddefconfig`. Do not replace the OEM defconfig: it contains MediaTek/OnePlus device-critical settings.
+`arch/arm64/configs/nethunter_ace2v.config` is a feature fragment. The current CI uses the kernel tree's generic MediaTek `defconfig` as a compile baseline, then merges this fragment with `scripts/kconfig/merge_config.sh` and runs `olddefconfig`. The legacy `k6893v1_64_k510_defconfig` was found to select MT6893-specific platform options and is not used for the Ace 2V MT6983 target. The generic baseline is not yet a reconstructed full OEM product configuration.
 
 The fragment enables generic USB gadget HID/configfs, USB-IP, packet sockets, netfilter, namespaces, cgroups, overlayfs, and tracing where supported by this 5.10 tree. Kconfig may drop symbols that are unavailable or constrained by the device tree/build configuration; inspect the resulting .config and build logs.
 
@@ -15,7 +15,7 @@ The fragment enables generic USB gadget HID/configfs, USB-IP, packet sockets, ne
 - Internal MTK Wi-Fi is a vendor firmware/driver stack. Enabling `CFG80211`/`MAC80211` does not magically provide monitor mode or injection for that chipset.
 - External USB Wi-Fi monitor mode/injection depends on the exact adapter chipset, its Linux driver, firmware, USB host power, and whether that driver supports injection. Add and validate drivers individually; do not claim universal adapter support.
 - USB HID gadget requires a functioning gadget controller/configuration path in the device's USB role/UDC implementation.
-- SukiSU is not enabled by this config fragment. It requires a compatible kernel-side implementation/patch and a separate validation pass against this exact 5.10 vendor tree.
+- SukiSU Nova is integrated by CI from pinned upstream revision `4d2be92086794b33afad813e7e032dab99a97623` into `drivers/kernelsu`; `CONFIG_KSU` and `CONFIG_KPM` are requested. Successful full compilation and runtime validation are still pending.
 - NetHunter userspace (Kali chroot, app, tools, policies and scripts) is separate from kernel compilation.
 
 ## Acceptance gates
@@ -33,7 +33,7 @@ The kernel build workflow now checks out the matching vendor repository and reso
 
 The config fragment requests these in-tree USB Wi-Fi drivers as modules: Atheros `ath9k_htc`, `carl9170`, Ralink `rt2800usb`, Realtek `rtl8187`, and `rtl8xxxu`. This is a driver build selection, not a claim that every adapter revision works. Firmware blobs must be supplied separately, and each adapter still needs monitor-mode and injection testing.
 
-The MT6983 internal WLAN vendor driver is present in the module tree as `wlan_drv_gen4m_6893`. Source review found a conditional monitor/sniffer path in `gl_cfg80211.c`: it registers `NL80211_IFTYPE_MONITOR`, configures the monitor channel and uses the radiotap path when `CFG_SUPPORT_SNIFFER_RADIOTAP` is compiled in. The CI module build now passes `CONFIG_MTK_WIFI_SNIFFER_RADIOTAP=y` for the MT6983 driver. This is source-level monitor capture support, not proof of successful on-device capture, all-band/channel support, or arbitrary packet injection. TX injection remains unverified and must not be advertised as working until the TX path and hardware behavior are tested.
+The MT6983 internal WLAN vendor driver is present in the module tree as `wlan_drv_gen4m_6983`. Source review found a conditional monitor/sniffer path in `gl_cfg80211.c`: it registers `NL80211_IFTYPE_MONITOR`, configures the monitor channel and uses the radiotap path when `CFG_SUPPORT_SNIFFER_RADIOTAP` is compiled in. The CI module build now passes `CONFIG_MTK_WIFI_SNIFFER_RADIOTAP=y` for the MT6983 driver. This is source-level monitor capture support, not proof of successful on-device capture, all-band/channel support, or arbitrary packet injection. TX injection remains unverified and must not be advertised as working until the TX path and hardware behavior are tested.
 
 The CI build is still being debugged. A green configuration stage and successful `Image` / `modules` / `dtbs` build are required before packaging or device flashing.
 
