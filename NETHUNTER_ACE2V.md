@@ -1,4 +1,4 @@
-# NetHunter integration — OnePlus Ace 2V (MT6893)
+# NetHunter integration — OnePlus Ace 2V (MT6983)
 
 Target base branch: `oneplus/mt6983_b_16.0.0_ace_2v`
 
@@ -33,6 +33,12 @@ The kernel build workflow now checks out the matching vendor repository and reso
 
 The config fragment requests these in-tree USB Wi-Fi drivers as modules: Atheros `ath9k_htc`, `carl9170`, Ralink `rt2800usb`, Realtek `rtl8187`, and `rtl8xxxu`. This is a driver build selection, not a claim that every adapter revision works. Firmware blobs must be supplied separately, and each adapter still needs monitor-mode and injection testing.
 
-The MT6893 internal WLAN vendor driver is present in the module tree as `wlan_drv_gen4m_6893`. Source review found a conditional monitor/sniffer path in `gl_cfg80211.c`: it registers `NL80211_IFTYPE_MONITOR`, configures the monitor channel and uses the radiotap path when `CFG_SUPPORT_SNIFFER_RADIOTAP` is compiled in. The CI module build now passes `CONFIG_MTK_WIFI_SNIFFER_RADIOTAP=y` for the MT6893 driver. This is source-level monitor capture support, not proof of successful on-device capture, all-band/channel support, or arbitrary packet injection. TX injection remains unverified and must not be advertised as working until the TX path and hardware behavior are tested.
+The MT6983 internal WLAN vendor driver is present in the module tree as `wlan_drv_gen4m_6893`. Source review found a conditional monitor/sniffer path in `gl_cfg80211.c`: it registers `NL80211_IFTYPE_MONITOR`, configures the monitor channel and uses the radiotap path when `CFG_SUPPORT_SNIFFER_RADIOTAP` is compiled in. The CI module build now passes `CONFIG_MTK_WIFI_SNIFFER_RADIOTAP=y` for the MT6983 driver. This is source-level monitor capture support, not proof of successful on-device capture, all-band/channel support, or arbitrary packet injection. TX injection remains unverified and must not be advertised as working until the TX path and hardware behavior are tested.
 
 The CI build is still being debugged. A green configuration stage and successful `Image` / `modules` / `dtbs` build are required before packaging or device flashing.
+
+## Ace 2V platform correction
+
+The handset is the MT6983 platform (PHP110 / OP5927; board `k6983v1_64`). The earlier CI attempt used the unrelated `k6893v1_64_k510_defconfig` and MT6893 WLAN platform selection. That was incorrect for this handset and has been removed from the workflow. The current CI baseline is the kernel tree's generic MediaTek `defconfig`, with explicit MT6983 pinctrl and connectivity selections; this is a compile baseline, not a claim that the full OEM product configuration has been reconstructed. Device-specific boot/DTBO compatibility remains unverified.
+
+The MediaTek vendor WLAN build now targets `WLAN_CHIP_ID=6983` and `MTK_COMBO_CHIP=CONNAC2X2_SOC3_0`, using the existing `os/linux/plat/mt6983` platform directory. The module build and hardware operation still require CI and device validation.
