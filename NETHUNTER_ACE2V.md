@@ -25,3 +25,14 @@ The fragment enables generic USB gadget HID/configfs, USB-IP, packet sockets, ne
 3. Check module vermagic, symbol versions, module load order, DTB/DTBO and boot image packaging.
 4. Validate boot, USB gadget HID, USB networking, packet capture, and each explicitly supported external Wi-Fi adapter on hardware.
 5. Keep unsupported features explicitly marked unsupported until tested.
+
+## Current integration branch additions
+
+The kernel build workflow now checks out the matching vendor repository and resolves the kernel tree's relative OPlus vendor symlinks at the parent workspace level. It also checks out SukiSU Nova at pinned revision
+`4d2be92086794b33afad813e7e032dab99a97623`, wires its kernel component into `drivers/Kconfig` and `drivers/Makefile`, and enables `CONFIG_KSU` / `CONFIG_KPM` in the NetHunter config fragment.
+
+The config fragment requests these in-tree USB Wi-Fi drivers as modules: Atheros `ath9k_htc`, `carl9170`, Ralink `rt2800usb`, Realtek `rtl8187`, and `rtl8xxxu`. This is a driver build selection, not a claim that every adapter revision works. Firmware blobs must be supplied separately, and each adapter still needs monitor-mode and injection testing.
+
+The MT6893 internal WLAN vendor driver is present in the module tree as `wlan_drv_gen4m_6893`. No monitor-mode / injection implementation has yet been verified in that vendor driver. Do not treat the internal radio as NetHunter monitor-capable until source review and device testing establish it.
+
+The CI build is still being debugged. A green configuration stage and successful `Image` / `modules` / `dtbs` build are required before packaging or device flashing.
