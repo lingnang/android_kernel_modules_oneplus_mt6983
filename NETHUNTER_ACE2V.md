@@ -8,9 +8,9 @@ This branch is an integration track, not a claim that every Kali NetHunter capab
 
 ## Kernel configuration
 
-`arch/arm64/configs/nethunter_ace2v.config` is a feature fragment. The current CI uses the kernel tree's generic MediaTek `defconfig` as a compile baseline, then merges this fragment with `scripts/kconfig/merge_config.sh` and runs `olddefconfig`. The legacy `k6893v1_64_k510_defconfig` was found to select MT6893-specific platform options and is not used for the Ace 2V MT6983 target. The generic baseline is not yet a reconstructed full OEM product configuration.
+`arch/arm64/configs/nethunter_ace2v.config` is a feature fragment. The current CI uses the kernel tree's Android `gki_defconfig` as its baseline, then merges this fragment with `scripts/kconfig/merge_config.sh` and runs `olddefconfig`. This preserves Android Binder, vendor hooks, and GKI KABI-reserved structure layout. The legacy `k6893v1_64_k510_defconfig` was found to select MT6893-specific platform options and is not used for the Ace 2V MT6983 target. The GKI baseline is not yet a reconstructed full OEM product configuration.
 
-The fragment enables generic USB gadget HID/configfs, USB-IP, packet sockets, netfilter, namespaces, cgroups, overlayfs, and tracing where supported by this 5.10 tree. Kconfig may drop symbols that are unavailable or constrained by the device tree/build configuration; inspect the resulting .config and build logs.
+The fragment enables Android Binder and `CONFIG_ANDROID_KABI_RESERVE`, plus generic USB gadget HID/configfs, USB-IP, packet sockets, netfilter, namespaces, cgroups, overlayfs, and tracing where supported by this 5.10 tree. Kconfig may drop symbols that are unavailable or constrained by the device tree/build configuration; inspect the resulting .config and build logs.
 
 ## Important hardware limitations
 
