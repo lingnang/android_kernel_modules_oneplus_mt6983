@@ -280,8 +280,8 @@ bool set_ux_task_to_prefer_cpu(struct task_struct *task, int *orig_target_cpu)
 {
 	struct rq *rq = NULL;
 	struct oplus_rq *orq = NULL;
-	struct ux_sched_cputopo ux_cputopo = ux_sched_cputopo;
-	int cls_nr = ux_cputopo.cls_nr - 1;
+	const struct ux_sched_cputopo *ux_cputopo = &ux_sched_cputopo;
+	int cls_nr = ux_cputopo->cls_nr - 1;
 	int start_cls = -1;
 	int cpu = 0;
 	int direction = -1;
@@ -309,10 +309,10 @@ bool set_ux_task_to_prefer_cpu(struct task_struct *task, int *orig_target_cpu)
 		start_cls = cls_nr = orig_cls_id;
 	}
 
-	if (cls_nr != ux_cputopo.cls_nr - 1)
+	if (cls_nr != ux_cputopo->cls_nr - 1)
 		direction = 1;
 retry:
-	for_each_cpu(cpu, &ux_cputopo.sched_cls[cls_nr].cpus) {
+	for_each_cpu(cpu, &ux_cputopo->sched_cls[cls_nr].cpus) {
 		rq = cpu_rq(cpu);
 		orq = (struct oplus_rq *) rq->android_oem_data1;
 
@@ -350,7 +350,7 @@ retry:
 
 
 	cls_nr = cls_nr + direction;
-	if (cls_nr > 0 && cls_nr < ux_cputopo.cls_nr)
+	if (cls_nr > 0 && cls_nr < ux_cputopo->cls_nr)
 		goto retry;
 
 	if (subopt_cpu != -1) {
