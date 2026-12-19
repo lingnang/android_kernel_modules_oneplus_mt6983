@@ -2,6 +2,8 @@
 
 Target base branch: `oneplus/mt6983_b_16.0.0_ace_2v`
 
+Integration branch: `nethunter/ace2v-mt6983` (the earlier `nethunter/ace2v-mt6893` branch is retained as a checkpoint)
+
 This branch is an integration track, not a claim that every Kali NetHunter capability is already working.
 
 ## Kernel configuration
